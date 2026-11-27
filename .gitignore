@@ -1,29 +1,37 @@
-@"
-# Python
-.venv/
-__pycache__/
-*.pyc
-
-# Environment variables
+# Environment variables and secrets
 .env
 .env.*
 !.env.example
 
-# Node
-node_modules/
-dist/
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
 
-# IDE
-.vscode/
-.idea/
+# Database
+*.db
+*.sqlite3
 
-# ML artifacts
+# ML generated files
 *.pkl
 *.joblib
 *.h5
 *.pt
 *.pth
 
-# Logs
-*.log
-"@ | Set-Content .gitignore
+# Jupyter
+.ipynb_checkpoints/
+
+# Node
+node_modules/
+dist/
+
+# Environment files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

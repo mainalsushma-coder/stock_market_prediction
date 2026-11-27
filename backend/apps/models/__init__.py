@@ -1,0 +1,1 @@
+from apps.models.stock import Stock
