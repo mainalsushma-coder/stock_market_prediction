@@ -5,7 +5,10 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 DATA_PATH = BASE_DIR / "data" / "sample_stock_data.csv"
 
-
+from ml_engine.providers.upstox_client import (
+    fetch_historical_data,
+    candles_to_dataframe
+)
 def load_stock_data():
     df = pd.read_csv(DATA_PATH)
     df["Date"] = pd.to_datetime(df["Date"])
@@ -17,6 +20,25 @@ def get_stock_data(symbol):
     df = load_stock_data()
     stock_df = df[df["Symbol"] == symbol.upper()]
     return stock_df
+
+def get_upstox_stock_data(
+    instrument_key,
+    symbol,
+    from_date,
+    to_date
+):
+
+    # Fetch raw candles from Upstox
+    candles = fetch_historical_data(
+        instrument_key,
+        from_date,
+        to_date
+    )
+
+    # Convert candles into DataFrame
+    df = candles_to_dataframe(candles, symbol)
+
+    return df
 
 
 def validate_stock_data(df):
@@ -124,3 +146,16 @@ if __name__ == "__main__":
             ["Date", "Close", "Daily_Return", "SMA_5", "SMA_10"]
         ]
     )
+
+if __name__ == "__main__":
+
+    sample_candles = [
+        ["2026-11-25T00:00:00+05:30", 1480, 1495, 1470, 1490, 1450000, 0],
+        ["2026-11-26T00:00:00+05:30", 1490, 1510, 1485, 1505, 1550000, 0],
+        ["2026-11-27T00:00:00+05:30", 1505, 1520, 1495, 1515, 1700000, 0]
+    ]
+
+    df = candles_to_dataframe(sample_candles, "RELIANCE")
+
+    print("\nUpstox Data through Data Loader:")
+    print(df)
