@@ -1,7 +1,9 @@
 
 import pandas as pd
 
-from sklearn.linear_model import LinearRegression
+from sklearn.linear_model import LinearRegression, Ridge, Lasso
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import (
     mean_absolute_error,
     mean_squared_error,
@@ -16,10 +18,7 @@ from ml_engine.data_loader import (
 )
 
 
-# -----------------------------------
-# 1. Fetch Historical Data
-# -----------------------------------
-
+# 1. Fetch historical data
 df = get_upstox_stock_data(
     instrument_key="NSE_EQ|INE002A01018",
     symbol="RELIANCE",
@@ -27,74 +26,56 @@ df = get_upstox_stock_data(
     to_date="2025-03-31"
 )
 
-
-# -----------------------------------
-# 2. Preprocess Data
-# -----------------------------------
-
+# 2. Preprocess data
 df = preprocess_stock_data(df)
 
-
-# -----------------------------------
-# 3. Prepare X and y
-# -----------------------------------
-
+# 3. Prepare features and target
 X, y = prepare_ml_data(df)
 
-
-# -----------------------------------
-# 4. Train-Test Split
-# -----------------------------------
-
-X_train, X_test, y_train, y_test = (
-    split_time_series(X, y)
-)
+# 4. Chronological train-test split
+X_train, X_test, y_train, y_test = split_time_series(X, y)
 
 
-# -----------------------------------
-# 5. Train Linear Regression
-# -----------------------------------
+# 5. Define models
+models = {
+    "Linear Regression": LinearRegression(),
 
-model = LinearRegression()
+    "Ridge Regression": Pipeline([
+        ("scaler", StandardScaler()),
+        ("model", Ridge(alpha=1.0))
+    ]),
 
-model.fit(X_train, y_train)
-
-
-# -----------------------------------
-# 6. Make Predictions
-# -----------------------------------
-
-y_pred = model.predict(X_test)
-
-
-# -----------------------------------
-# 7. Evaluate Model
-# -----------------------------------
-
-mae = mean_absolute_error(y_test, y_pred)
-
-mse = mean_squared_error(y_test, y_pred)
-
-rmse = mse ** 0.5
-
-r2 = r2_score(y_test, y_pred)
+    "Lasso Regression": Pipeline([
+        ("scaler", StandardScaler()),
+        ("model", Lasso(alpha=0.1, max_iter=10000))
+    ])
+}
 
 
-print("\n========== LINEAR REGRESSION ==========")
+# 6. Train and evaluate models
+results = []
 
-print("MAE:", mae)
+for name, model in models.items():
 
-print("MSE:", mse)
+    model.fit(X_train, y_train)
 
-print("RMSE:", rmse)
+    predictions = model.predict(X_test)
 
-print("R2 Score:", r2)
+    mae = mean_absolute_error(y_test, predictions)
+    mse = mean_squared_error(y_test, predictions)
+    rmse = mse ** 0.5
+    r2 = r2_score(y_test, predictions)
+
+    results.append({
+        "Model": name,
+        "MAE": mae,
+        "MSE": mse,
+        "RMSE": rmse,
+        "R2 Score": r2
+    })
 
 
-# -----------------------------------
-# 8. Compare With Baseline
-# -----------------------------------
-
+# 7. Baseline comparison
 baseline_predictions = X_test["Close"]
 
 baseline_mae = mean_absolute_error(
@@ -102,23 +83,17 @@ baseline_mae = mean_absolute_error(
     baseline_predictions
 )
 
-print("\n========== BASELINE COMPARISON ==========")
-
-print("Model MAE:", mae)
-
-print("Baseline MAE:", baseline_mae)
-
-
-# -----------------------------------
-# 9. Display Predictions
-# -----------------------------------
-
-results = pd.DataFrame({
-    "Actual": y_test.values,
-    "Predicted": y_pred,
-    "Baseline": baseline_predictions.values
+results.append({
+    "Model": "Baseline",
+    "MAE": baseline_mae,
+    "MSE": mean_squared_error(y_test, baseline_predictions),
+    "RMSE": mean_squared_error(y_test, baseline_predictions) ** 0.5,
+    "R2 Score": r2_score(y_test, baseline_predictions)
 })
 
-print("\n========== PREDICTION RESULTS ==========")
 
-print(results)
+# 8. Display comparison
+results_df = pd.DataFrame(results)
+
+print("\n========== MODEL COMPARISON ==========")
+print(results_df.to_string(index=False))
