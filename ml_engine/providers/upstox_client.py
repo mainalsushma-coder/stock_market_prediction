@@ -4,7 +4,7 @@ import requests
 
 from dotenv import load_dotenv
 from pathlib import Path
-
+from urllib.parse import quote
 
 # Locate the backend .env file
 BASE_DIR = Path(__file__).resolve().parents[2]
@@ -24,9 +24,11 @@ def fetch_historical_data(
     if not ACCESS_TOKEN:
         raise ValueError("Upstox access token is missing")
 
+    encoded_key = quote(instrument_key, safe="")
+
     url = (
         f"https://api.upstox.com/v3/historical-candle/"
-        f"{instrument_key}/days/1/{to_date}/{from_date}"
+        f"{encoded_key}/days/1/{to_date}/{from_date}"
     )
 
     headers = {

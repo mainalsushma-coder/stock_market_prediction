@@ -2,24 +2,50 @@
 import pandas as pd
 from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent
-DATA_PATH = BASE_DIR / "data" / "sample_stock_data.csv"
-
 from ml_engine.providers.upstox_client import (
     fetch_historical_data,
     candles_to_dataframe
 )
+
+
+# -----------------------------------
+# 1. File Configuration
+# -----------------------------------
+
+BASE_DIR = Path(__file__).resolve().parent
+DATA_PATH = BASE_DIR / "data" / "sample_stock_data.csv"
+
+
+# -----------------------------------
+# 2. Load CSV Stock Data
+# -----------------------------------
+
 def load_stock_data():
+
     df = pd.read_csv(DATA_PATH)
+
     df["Date"] = pd.to_datetime(df["Date"])
+
     df = df.sort_values(by="Date")
+
     return df
 
 
 def get_stock_data(symbol):
+
     df = load_stock_data()
-    stock_df = df[df["Symbol"] == symbol.upper()]
+
+    stock_df = df[df["Symbol"] == symbol.upper()].copy()
+
+    if stock_df.empty:
+        raise ValueError(f"No data found for {symbol}")
+
     return stock_df
+
+
+# -----------------------------------
+# 3. Fetch Upstox Stock Data
+# -----------------------------------
 
 def get_upstox_stock_data(
     instrument_key,
@@ -28,25 +54,53 @@ def get_upstox_stock_data(
     to_date
 ):
 
-    # Fetch raw candles from Upstox
     candles = fetch_historical_data(
         instrument_key,
         from_date,
         to_date
     )
 
-    # Convert candles into DataFrame
+    if not candles:
+        raise ValueError("No historical data received from Upstox")
+
     df = candles_to_dataframe(candles, symbol)
 
     return df
 
 
+# -----------------------------------
+# 4. Validate Stock Data
+# -----------------------------------
+
 def validate_stock_data(df):
-    if df.isnull().values.any():
+
+    required_columns = [
+        "Date", "Open", "High", "Low",
+        "Close", "Volume", "Symbol"
+    ]
+
+    missing_columns = [
+        column for column in required_columns
+        if column not in df.columns
+    ]
+
+    if missing_columns:
+        raise ValueError(
+            f"Missing required columns: {missing_columns}"
+        )
+
+    if df.empty:
+        raise ValueError("Stock dataset is empty")
+
+    df = df.copy()
+
+    df["Date"] = pd.to_datetime(df["Date"])
+
+    if df[required_columns].isnull().values.any():
         raise ValueError("Dataset contains missing values")
 
-    if df["Date"].duplicated().any():
-        raise ValueError("Dataset contains duplicate dates")
+    if df.duplicated(subset=["Symbol", "Date"]).any():
+        raise ValueError("Dataset contains duplicate stock dates")
 
     price_columns = ["Open", "High", "Low", "Close"]
 
@@ -59,27 +113,48 @@ def validate_stock_data(df):
     if (df["High"] < df["Low"]).any():
         raise ValueError("High price cannot be lower than Low price")
 
-    print("Data validation successful!")
-    return df
+    if (df["High"] < df[["Open", "Close"]].max(axis=1)).any():
+        raise ValueError("High price is inconsistent with Open/Close")
 
+    if (df["Low"] > df[["Open", "Close"]].min(axis=1)).any():
+        raise ValueError("Low price is inconsistent with Open/Close")
+
+    print("Data validation successful!")
+
+    return df.sort_values("Date").reset_index(drop=True)
+
+
+# -----------------------------------
+# 5. Calculate Daily Returns
+# -----------------------------------
 
 def calculate_daily_returns(df):
+
     df = df.copy()
+
     df["Daily_Return"] = df["Close"].pct_change() * 100
+
     return df
 
+
+# -----------------------------------
+# 6. Calculate Moving Averages
+# -----------------------------------
 
 def calculate_moving_averages(df):
 
     df = df.copy()
 
-    # 5-day moving average
     df["SMA_5"] = df["Close"].rolling(window=5).mean()
 
-    # 10-day moving average
     df["SMA_10"] = df["Close"].rolling(window=10).mean()
 
     return df
+
+
+# -----------------------------------
+# 7. Create Prediction Target
+# -----------------------------------
 
 def create_target(df):
 
@@ -90,9 +165,30 @@ def create_target(df):
 
     return df
 
+
+# -----------------------------------
+# 8. Complete Preprocessing Pipeline
+# -----------------------------------
+
+def preprocess_stock_data(df):
+
+    df = validate_stock_data(df)
+
+    df = calculate_daily_returns(df)
+
+    df = calculate_moving_averages(df)
+
+    df = create_target(df)
+
+    return df
+
+
+# -----------------------------------
+# 9. Prepare Data for ML
+# -----------------------------------
+
 def prepare_ml_data(df):
 
-    # Features used by the model
     feature_columns = [
         "Open",
         "High",
@@ -104,21 +200,38 @@ def prepare_ml_data(df):
         "SMA_10"
     ]
 
-    # Remove rows containing missing feature or target values
-    df = df.dropna(subset=feature_columns + ["Target"]).copy()
+    df = df.dropna(
+        subset=feature_columns + ["Target"]
+    ).copy()
 
-    # Input features
+    if df.empty:
+        raise ValueError(
+            "Not enough historical data to prepare ML dataset"
+        )
+
     X = df[feature_columns]
 
-    # Prediction target
     y = df["Target"]
 
     return X, y
 
 
+# -----------------------------------
+# 10. Chronological Train-Test Split
+# -----------------------------------
+
 def split_time_series(X, y):
 
+    if len(X) != len(y):
+        raise ValueError("X and y must have the same number of rows")
+
+    if len(X) < 2:
+        raise ValueError("Not enough rows for train-test split")
+
     split_index = int(len(X) * 0.8)
+
+    if split_index == 0 or split_index == len(X):
+        raise ValueError("Invalid train-test split")
 
     X_train = X.iloc[:split_index]
     X_test = X.iloc[split_index:]
@@ -128,34 +241,83 @@ def split_time_series(X, y):
 
     return X_train, X_test, y_train, y_test
 
+
+# -----------------------------------
+# 11. Main Execution
+# -----------------------------------
+
 if __name__ == "__main__":
 
-    data = get_stock_data("RELIANCE")
+    print("\n========== LIVE UPSTOX PIPELINE ==========")
 
-    validated_data = validate_stock_data(data)
+    # Step 1: Fetch historical stock data
 
-    featured_data = calculate_daily_returns(validated_data)
-
-    featured_data = calculate_moving_averages(featured_data)
-    featured_data = create_target(featured_data)
-    featured_data = create_target(featured_data)
-    print("\nStock Data with Features:")
-
-    print(
-        featured_data[
-            ["Date", "Close", "Daily_Return", "SMA_5", "SMA_10"]
-        ]
+    upstox_data = get_upstox_stock_data(
+        instrument_key="NSE_EQ|INE002A01018",
+        symbol="RELIANCE",
+        from_date="2025-01-01",
+        to_date="2025-03-31"
     )
 
-if __name__ == "__main__":
+    print("\nFetched Historical Data:")
+    print(upstox_data.head())
 
-    sample_candles = [
-        ["2026-11-25T00:00:00+05:30", 1480, 1495, 1470, 1490, 1450000, 0],
-        ["2026-11-26T00:00:00+05:30", 1490, 1510, 1485, 1505, 1550000, 0],
-        ["2026-11-27T00:00:00+05:30", 1505, 1520, 1495, 1515, 1700000, 0]
-    ]
+    print("\nTotal Records:", len(upstox_data))
 
-    df = candles_to_dataframe(sample_candles, "RELIANCE")
 
-    print("\nUpstox Data through Data Loader:")
-    print(df)
+    # Step 2: Preprocess stock data
+
+    processed_data = preprocess_stock_data(upstox_data)
+
+    print("\nProcessed Stock Data:")
+
+    print(
+        processed_data[
+            ["Date", "Close", "Daily_Return",
+             "SMA_5", "SMA_10", "Target"]
+        ].head(12)
+    )
+
+
+    # Step 3: Prepare ML data
+
+    X, y = prepare_ml_data(processed_data)
+
+
+    # Step 4: Split into training and testing data
+
+    X_train, X_test, y_train, y_test = split_time_series(X, y)
+
+
+    # Step 5: Display final dataset information
+
+    print("\n========== ML DATASET ==========")
+
+    print("Total samples:", len(X))
+
+    print("Training samples:", len(X_train))
+
+    print("Testing samples:", len(X_test))
+
+    print("\nX shape:", X.shape)
+
+    print("y shape:", y.shape)
+
+
+    # Step 6: Display date ranges
+
+    print("\nTraining Date Range:")
+
+    print(processed_data.loc[X_train.index, "Date"].min())
+
+    print(processed_data.loc[X_train.index, "Date"].max())
+
+
+    print("\nTesting Date Range:")
+
+    print(processed_data.loc[X_test.index, "Date"].min())
+
+    print(processed_data.loc[X_test.index, "Date"].max())
+
+
+    print("\n========== PIPELINE COMPLETED ==========")
