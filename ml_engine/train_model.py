@@ -22,8 +22,8 @@ from ml_engine.data_loader import (
 df = get_upstox_stock_data(
     instrument_key="NSE_EQ|INE002A01018",
     symbol="RELIANCE",
-    from_date="2025-01-01",
-    to_date="2025-03-31"
+    from_date="2023-01-01",
+    to_date="2025-12-31"
 )
 
 # 2. Preprocess data
