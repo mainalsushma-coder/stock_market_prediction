@@ -17,6 +17,7 @@ venv/
 # ML generated files
 *.pkl
 *.joblib
+!ml_engine/models/stock_model.joblib
 *.h5
 *.pt
 *.pth

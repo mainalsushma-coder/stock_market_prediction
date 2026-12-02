@@ -1,1 +1,2 @@
-from apps.models.stock import Stock
+from .stock import Stock
+from .prediction import PredictionHistory

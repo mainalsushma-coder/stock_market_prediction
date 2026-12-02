@@ -1,0 +1,50 @@
+{
+  "artifact": "stock_model.joblib",
+  "baseline_validation_mean_mae": 13.420374999999996,
+  "baseline_validation_mean_rmse": 18.701497810522874,
+  "dataset_sha256": "905de3c4076c0e7ec76af7953bb40a8eda6deb6da716b931b8ffce07d129737e",
+  "feature_date_range": [
+    "2023-01-13",
+    "2026-11-30"
+  ],
+  "features": [
+    "Open",
+    "High",
+    "Low",
+    "Close",
+    "Volume",
+    "Daily_Return",
+    "SMA_5",
+    "SMA_10"
+  ],
+  "holdout_metrics": {
+    "mae": 14.528307418687206,
+    "model": "Lasso Regression",
+    "mse": 420.4102463406114,
+    "r2": 0.9075112807645492,
+    "rmse": 20.5039080748186
+  },
+  "model_beats_baseline_on_mean_mae": false,
+  "model_configuration": {
+    "alpha": 0.1,
+    "max_iter": 10000,
+    "scaler": "StandardScaler"
+  },
+  "model_validation_mean_mae": 13.54227275563313,
+  "model_validation_mean_rmse": 18.896941110591275,
+  "runtime_versions": {
+    "pandas": "3.1.1",
+    "scikit_learn": "1.9.1"
+  },
+  "selected_model": "Lasso Regression",
+  "selection_metric": "lowest mean walk-forward MAE among regression candidates",
+  "symbol": "RELIANCE",
+  "target": "next_trading_day_close",
+  "target_date_range": [
+    "2023-01-16",
+    "2026-12-01"
+  ],
+  "training_date": "2026-12-03",
+  "training_sample_count": 960,
+  "training_timestamp_utc": "2026-12-02T18:31:52.330119+00:00"
+}
