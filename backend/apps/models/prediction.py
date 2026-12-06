@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Integer, Numeric, String
+from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Index, Integer, Numeric, String, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from ..db.base import Base
@@ -8,6 +8,11 @@ from ..db.base import Base
 
 class PredictionHistory(Base):
     __tablename__ = "prediction_history"
+    __table_args__ = (Index(
+        "uq_prediction_stock_date_version",
+        "stock_id", "as_of_date", "model_version", unique=True,
+        sqlite_where=text("stock_id IS NOT NULL AND model_version IS NOT NULL"),
+    ),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     symbol: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
@@ -25,9 +30,11 @@ class PredictionHistory(Base):
     model_version: Mapped[str | None] = mapped_column(String(80), nullable=True)
     target_market_date: Mapped[date | None] = mapped_column(Date, nullable=True, index=True)
     actual_close: Mapped[float | None] = mapped_column(Numeric(18, 6), nullable=True)
+    signed_error: Mapped[float | None] = mapped_column(Numeric(18, 6), nullable=True)
     absolute_error: Mapped[float | None] = mapped_column(Numeric(18, 6), nullable=True)
     percentage_error: Mapped[float | None] = mapped_column(Numeric(12, 6), nullable=True)
     actual_return_percent: Mapped[float | None] = mapped_column(Numeric(12, 6), nullable=True)
     predicted_return_percent: Mapped[float | None] = mapped_column(Numeric(12, 6), nullable=True)
     direction_correct: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     reconciliation_status: Mapped[str] = mapped_column(String(24), nullable=False, default="legacy_unlinked", index=True)
+    reconciled_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)

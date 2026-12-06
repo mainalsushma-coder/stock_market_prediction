@@ -1,0 +1,599 @@
+{
+  "algorithm": "Lasso Regression",
+  "artifact_path": "stock_versions/ICICIBANK/v1-20261206T181127-027dcd6d/model.joblib",
+  "company_name": "ICICI Bank Limited",
+  "evaluation": {
+    "approved": false,
+    "baseline": {
+      "prediction": "current_close",
+      "test": {
+        "mae": 13.184502923976613,
+        "r2": 0.9517872621849894,
+        "rmse": 18.084639373970106
+      },
+      "validation": {
+        "mae": 10.918181818181816,
+        "r2": 0.9802107219945839,
+        "rmse": 15.467975146474885
+      },
+      "walk_forward_mean_mae": 8.985745614035087
+    },
+    "dataset_sha256": "6853dbad789292be39efa46662a964f04d019f63a1ce30e393e5e0bfeb6bdfc4",
+    "feature_schema": [
+      "Open",
+      "High",
+      "Low",
+      "Close",
+      "Volume",
+      "Daily_Return",
+      "SMA_5",
+      "SMA_10"
+    ],
+    "model_configurations": {
+      "Lasso Regression": {
+        "alpha": 0.1,
+        "max_iter": 10000,
+        "scaler": "StandardScaler"
+      },
+      "Linear Regression": {},
+      "Random Forest": {
+        "max_depth": 5,
+        "min_samples_leaf": 5,
+        "n_estimators": 200,
+        "random_state": 42
+      },
+      "Ridge Regression": {
+        "alpha": 1.0,
+        "scaler": "StandardScaler"
+      }
+    },
+    "models": {
+      "Lasso Regression": {
+        "test": {
+          "mae": 13.322029376562666,
+          "r2": 0.9511445356765889,
+          "rmse": 18.204783919074213
+        },
+        "test_improvement_over_baseline_percent": -1.043091676486,
+        "validation": {
+          "mae": 11.186698387535339,
+          "r2": 0.979640840612064,
+          "rmse": 15.68911375739098
+        },
+        "validation_improvement_over_baseline_percent": -2.459352425386135,
+        "walk_forward_folds": [
+          {
+            "mae": 10.782473839983082,
+            "r2": 0.9596993559848419,
+            "rmse": 14.788368528646636
+          },
+          {
+            "mae": 9.058243234007541,
+            "r2": 0.966831372644021,
+            "rmse": 11.721142188935884
+          },
+          {
+            "mae": 6.681796885086197,
+            "r2": 0.9604100882421545,
+            "rmse": 8.769470817316154
+          },
+          {
+            "mae": 9.608497060605721,
+            "r2": 0.9779906201693103,
+            "rmse": 13.93716736971425
+          },
+          {
+            "mae": 11.239402440357273,
+            "r2": 0.9647306879322743,
+            "rmse": 15.359548131577426
+          }
+        ],
+        "walk_forward_summary": {
+          "beats_fixed_validation_baseline": false,
+          "beats_test_baseline": false,
+          "fold_count": 5,
+          "folds_beating_baseline": 0,
+          "improvement_over_baseline_percent": -5.4345749250916935,
+          "mean_mae": 9.474082692007965,
+          "mean_r2": 0.9659324249945204,
+          "mean_rmse": 12.915139407238069,
+          "required_wins": 4
+        }
+      },
+      "Linear Regression": {
+        "test": {
+          "mae": 14.111333609652325,
+          "r2": 0.9456767195400272,
+          "rmse": 19.196495434365364
+        },
+        "test_improvement_over_baseline_percent": -7.029697600432316,
+        "validation": {
+          "mae": 11.984745321161707,
+          "r2": 0.9777950386840673,
+          "rmse": 16.384888910929238
+        },
+        "validation_improvement_over_baseline_percent": -9.76869153437036,
+        "walk_forward_folds": [
+          {
+            "mae": 11.002728529329534,
+            "r2": 0.957901913611052,
+            "rmse": 15.114557915437029
+          },
+          {
+            "mae": 9.646746400936472,
+            "r2": 0.9629003541001404,
+            "rmse": 12.396271145738066
+          },
+          {
+            "mae": 7.556171711742434,
+            "r2": 0.9509015206397896,
+            "rmse": 9.765964498171764
+          },
+          {
+            "mae": 10.33589709063192,
+            "r2": 0.9759083203619842,
+            "rmse": 14.581565481962722
+          },
+          {
+            "mae": 12.075547886992632,
+            "r2": 0.9608607840222513,
+            "rmse": 16.18027899012674
+          }
+        ],
+        "walk_forward_summary": {
+          "beats_fixed_validation_baseline": false,
+          "beats_test_baseline": false,
+          "fold_count": 5,
+          "folds_beating_baseline": 0,
+          "improvement_over_baseline_percent": -12.660860420025116,
+          "mean_mae": 10.123418323926598,
+          "mean_r2": 0.9616945785470434,
+          "mean_rmse": 13.607727606287265,
+          "required_wins": 4
+        }
+      },
+      "Random Forest": {
+        "test": {
+          "mae": 30.274086941902322,
+          "r2": 0.6522980109707711,
+          "rmse": 48.56602324708631
+        },
+        "test_improvement_over_baseline_percent": -129.61872067886253,
+        "validation": {
+          "mae": 221.11956674838788,
+          "r2": -4.0440149745707705,
+          "rmse": 246.9486602618804
+        },
+        "validation_improvement_over_baseline_percent": -1925.2416604764924,
+        "walk_forward_folds": [
+          {
+            "mae": 103.86596116615237,
+            "r2": -1.8766292262322253,
+            "rmse": 124.94135621465563
+          },
+          {
+            "mae": 32.47010873928209,
+            "r2": 0.522136371313727,
+            "rmse": 44.48956640466575
+          },
+          {
+            "mae": 26.43337100046376,
+            "r2": 0.3630540906252847,
+            "rmse": 35.174861552114535
+          },
+          {
+            "mae": 87.57954251220075,
+            "r2": -0.5874795731669413,
+            "rmse": 118.36537698374094
+          },
+          {
+            "mae": 85.29086164330495,
+            "r2": -0.9652258749940048,
+            "rmse": 114.65320029419695
+          }
+        ],
+        "walk_forward_summary": {
+          "beats_fixed_validation_baseline": false,
+          "beats_test_baseline": false,
+          "fold_count": 5,
+          "folds_beating_baseline": 0,
+          "improvement_over_baseline_percent": -647.0495148163523,
+          "mean_mae": 67.12796901228077,
+          "mean_r2": -0.5088288424908318,
+          "mean_rmse": 87.52487228987476,
+          "required_wins": 4
+        }
+      },
+      "Ridge Regression": {
+        "test": {
+          "mae": 13.683634731591793,
+          "r2": 0.9487959040911373,
+          "rmse": 18.637227520803723
+        },
+        "test_improvement_over_baseline_percent": -3.7857461179479626,
+        "validation": {
+          "mae": 11.407263690015737,
+          "r2": 0.9791791099659686,
+          "rmse": 15.86602506276747
+        },
+        "validation_improvement_over_baseline_percent": -4.479517560510519,
+        "walk_forward_folds": [
+          {
+            "mae": 10.711509465310124,
+            "r2": 0.9597425518435251,
+            "rmse": 14.780441018349414
+          },
+          {
+            "mae": 9.330784223069028,
+            "r2": 0.9654308687175458,
+            "rmse": 11.966039105123713
+          },
+          {
+            "mae": 7.004043208831195,
+            "r2": 0.9573485229583226,
+            "rmse": 9.102237394867746
+          },
+          {
+            "mae": 9.755670388450675,
+            "r2": 0.9778999283417967,
+            "rmse": 13.965852588666179
+          },
+          {
+            "mae": 11.600610419452378,
+            "r2": 0.9631579547816759,
+            "rmse": 15.698270580142733
+          }
+        ],
+        "walk_forward_summary": {
+          "beats_fixed_validation_baseline": false,
+          "beats_test_baseline": false,
+          "fold_count": 5,
+          "folds_beating_baseline": 0,
+          "improvement_over_baseline_percent": -7.732000847012624,
+          "mean_mae": 9.68052354102268,
+          "mean_r2": 0.9647159653285732,
+          "mean_rmse": 13.102568137429959,
+          "required_wins": 4
+        }
+      }
+    },
+    "persisted_candle_count": 1721,
+    "persisted_candle_date_range": [
+      "2020-01-01",
+      "2026-12-04"
+    ],
+    "pipeline_version": "stockiq_multistock_v1",
+    "runtime_versions": {
+      "pandas": "3.1.1",
+      "scikit_learn": "1.9.1"
+    },
+    "sample_count": 1711,
+    "selected_model": "Lasso Regression",
+    "selection_reason": "rejected: no candidate met the baseline rule; best observed candidate Lasso Regression improved walk-forward MAE by -5.43% and beat baseline on 0/5 folds",
+    "split": {
+      "method": "chronological 60/20/20 with one purged sample at each boundary",
+      "purged_samples": 2,
+      "test": {
+        "feature_dates": [
+          "2025-07-17",
+          "2026-12-03"
+        ],
+        "target_dates": [
+          "2025-07-18",
+          "2026-12-04"
+        ]
+      },
+      "test_sample_count": 342,
+      "train": {
+        "feature_dates": [
+          "2020-01-14",
+          "2024-02-27"
+        ],
+        "target_dates": [
+          "2020-01-15",
+          "2024-02-28"
+        ]
+      },
+      "train_sample_count": 1026,
+      "validation": {
+        "feature_dates": [
+          "2024-02-29",
+          "2025-07-15"
+        ],
+        "target_dates": [
+          "2024-03-01",
+          "2025-07-16"
+        ]
+      },
+      "validation_sample_count": 341
+    },
+    "status": "rejected",
+    "target": "next_observed_trading_session_close",
+    "training_started_at_utc": "2026-12-06T18:11:25.961747+00:00",
+    "walk_forward_folds": [
+      {
+        "baseline": {
+          "mae": 8.935307017543861,
+          "r2": 0.9702033466816203,
+          "rmse": 12.715926693193337
+        },
+        "fold": 1,
+        "models": {
+          "Lasso Regression": {
+            "mae": 10.782473839983082,
+            "r2": 0.9596993559848419,
+            "rmse": 14.788368528646636
+          },
+          "Linear Regression": {
+            "mae": 11.002728529329534,
+            "r2": 0.957901913611052,
+            "rmse": 15.114557915437029
+          },
+          "Random Forest": {
+            "mae": 103.86596116615237,
+            "r2": -1.8766292262322253,
+            "rmse": 124.94135621465563
+          },
+          "Ridge Regression": {
+            "mae": 10.711509465310124,
+            "r2": 0.9597425518435251,
+            "rmse": 14.780441018349414
+          }
+        },
+        "purge_gap_samples": 1,
+        "test": {
+          "feature_dates": [
+            "2020-12-10",
+            "2021-11-11"
+          ],
+          "target_dates": [
+            "2020-12-11",
+            "2021-11-12"
+          ]
+        },
+        "test_sample_count": 228,
+        "train": {
+          "feature_dates": [
+            "2020-01-14",
+            "2020-12-08"
+          ],
+          "target_dates": [
+            "2020-01-15",
+            "2020-12-09"
+          ]
+        },
+        "train_sample_count": 227
+      },
+      {
+        "baseline": {
+          "mae": 8.978070175438596,
+          "r2": 0.9673052753862738,
+          "rmse": 11.637106976045624
+        },
+        "fold": 2,
+        "models": {
+          "Lasso Regression": {
+            "mae": 9.058243234007541,
+            "r2": 0.966831372644021,
+            "rmse": 11.721142188935884
+          },
+          "Linear Regression": {
+            "mae": 9.646746400936472,
+            "r2": 0.9629003541001404,
+            "rmse": 12.396271145738066
+          },
+          "Random Forest": {
+            "mae": 32.47010873928209,
+            "r2": 0.522136371313727,
+            "rmse": 44.48956640466575
+          },
+          "Ridge Regression": {
+            "mae": 9.330784223069028,
+            "r2": 0.9654308687175458,
+            "rmse": 11.966039105123713
+          }
+        },
+        "purge_gap_samples": 1,
+        "test": {
+          "feature_dates": [
+            "2021-11-12",
+            "2022-10-12"
+          ],
+          "target_dates": [
+            "2021-11-15",
+            "2022-10-13"
+          ]
+        },
+        "test_sample_count": 228,
+        "train": {
+          "feature_dates": [
+            "2020-01-14",
+            "2021-11-10"
+          ],
+          "target_dates": [
+            "2020-01-15",
+            "2021-11-11"
+          ]
+        },
+        "train_sample_count": 455
+      },
+      {
+        "baseline": {
+          "mae": 6.52456140350877,
+          "r2": 0.9615089810580923,
+          "rmse": 8.646907722295564
+        },
+        "fold": 3,
+        "models": {
+          "Lasso Regression": {
+            "mae": 6.681796885086197,
+            "r2": 0.9604100882421545,
+            "rmse": 8.769470817316154
+          },
+          "Linear Regression": {
+            "mae": 7.556171711742434,
+            "r2": 0.9509015206397896,
+            "rmse": 9.765964498171764
+          },
+          "Random Forest": {
+            "mae": 26.43337100046376,
+            "r2": 0.3630540906252847,
+            "rmse": 35.174861552114535
+          },
+          "Ridge Regression": {
+            "mae": 7.004043208831195,
+            "r2": 0.9573485229583226,
+            "rmse": 9.102237394867746
+          }
+        },
+        "purge_gap_samples": 1,
+        "test": {
+          "feature_dates": [
+            "2022-10-13",
+            "2023-09-12"
+          ],
+          "target_dates": [
+            "2022-10-14",
+            "2023-09-13"
+          ]
+        },
+        "test_sample_count": 228,
+        "train": {
+          "feature_dates": [
+            "2020-01-14",
+            "2022-10-11"
+          ],
+          "target_dates": [
+            "2020-01-15",
+            "2022-10-12"
+          ]
+        },
+        "train_sample_count": 683
+      },
+      {
+        "baseline": {
+          "mae": 9.35021929824562,
+          "r2": 0.9788220932505469,
+          "rmse": 13.671372879250601
+        },
+        "fold": 4,
+        "models": {
+          "Lasso Regression": {
+            "mae": 9.608497060605721,
+            "r2": 0.9779906201693103,
+            "rmse": 13.93716736971425
+          },
+          "Linear Regression": {
+            "mae": 10.33589709063192,
+            "r2": 0.9759083203619842,
+            "rmse": 14.581565481962722
+          },
+          "Random Forest": {
+            "mae": 87.57954251220075,
+            "r2": -0.5874795731669413,
+            "rmse": 118.36537698374094
+          },
+          "Ridge Regression": {
+            "mae": 9.755670388450675,
+            "r2": 0.9778999283417967,
+            "rmse": 13.965852588666179
+          }
+        },
+        "purge_gap_samples": 1,
+        "test": {
+          "feature_dates": [
+            "2023-09-13",
+            "2024-08-14"
+          ],
+          "target_dates": [
+            "2023-09-14",
+            "2024-08-16"
+          ]
+        },
+        "test_sample_count": 228,
+        "train": {
+          "feature_dates": [
+            "2020-01-14",
+            "2023-09-11"
+          ],
+          "target_dates": [
+            "2020-01-15",
+            "2023-09-12"
+          ]
+        },
+        "train_sample_count": 911
+      },
+      {
+        "baseline": {
+          "mae": 11.140570175438594,
+          "r2": 0.9650403891231054,
+          "rmse": 15.291963045074679
+        },
+        "fold": 5,
+        "models": {
+          "Lasso Regression": {
+            "mae": 11.239402440357273,
+            "r2": 0.9647306879322743,
+            "rmse": 15.359548131577426
+          },
+          "Linear Regression": {
+            "mae": 12.075547886992632,
+            "r2": 0.9608607840222513,
+            "rmse": 16.18027899012674
+          },
+          "Random Forest": {
+            "mae": 85.29086164330495,
+            "r2": -0.9652258749940048,
+            "rmse": 114.65320029419695
+          },
+          "Ridge Regression": {
+            "mae": 11.600610419452378,
+            "r2": 0.9631579547816759,
+            "rmse": 15.698270580142733
+          }
+        },
+        "purge_gap_samples": 1,
+        "test": {
+          "feature_dates": [
+            "2024-08-16",
+            "2025-07-15"
+          ],
+          "target_dates": [
+            "2024-08-19",
+            "2025-07-16"
+          ]
+        },
+        "test_sample_count": 228,
+        "train": {
+          "feature_dates": [
+            "2020-01-14",
+            "2024-08-13"
+          ],
+          "target_dates": [
+            "2020-01-15",
+            "2024-08-14"
+          ]
+        },
+        "train_sample_count": 1139
+      }
+    ]
+  },
+  "feature_schema": [
+    "Open",
+    "High",
+    "Low",
+    "Close",
+    "Volume",
+    "Daily_Return",
+    "SMA_5",
+    "SMA_10"
+  ],
+  "pipeline_version": "stockiq_multistock_v1",
+  "selection_reason": "rejected: no candidate met the baseline rule; best observed candidate Lasso Regression improved walk-forward MAE by -5.43% and beat baseline on 0/5 folds",
+  "symbol": "ICICIBANK",
+  "target": "next_observed_trading_session_close",
+  "trained_at_utc": "2026-12-06T18:11:27.370761+00:00",
+  "training_started_at_utc": "2026-12-06T18:11:25.961747+00:00",
+  "validation_status": "rejected",
+  "version": "v1-20261206T181127-027dcd6d"
+}
