@@ -33,6 +33,7 @@ def test_provider_success_empty_malformed_http_and_missing_token(monkeypatch):
     class Response:
         def __init__(self, payload=None, error=None):
             self.payload, self.error = payload, error
+            self.status_code = 200
         def raise_for_status(self):
             if self.error:
                 raise self.error
@@ -46,6 +47,13 @@ def test_provider_success_empty_malformed_http_and_missing_token(monkeypatch):
         upstox_client.fetch_historical_data("NSE_EQ|key", "2025-01-01", "2025-01-02")
     monkeypatch.setattr(upstox_client.requests, "get", lambda *a, **k: Response([]))
     with pytest.raises(ValueError, match="JSON object"):
+        upstox_client.fetch_historical_data("NSE_EQ|key", "2025-01-01", "2025-01-02")
+    from ml_engine.providers.upstox_client import UpstoxAuthenticationError, UpstoxRateLimitError
+    monkeypatch.setattr(upstox_client.requests, "get", lambda *a, **k: type("Limited", (), {"status_code": 429})())
+    with pytest.raises(UpstoxRateLimitError):
+        upstox_client.fetch_historical_data("NSE_EQ|key", "2025-01-01", "2025-01-02")
+    monkeypatch.setattr(upstox_client.requests, "get", lambda *a, **k: type("Unauthorized", (), {"status_code": 401})())
+    with pytest.raises(UpstoxAuthenticationError):
         upstox_client.fetch_historical_data("NSE_EQ|key", "2025-01-01", "2025-01-02")
     monkeypatch.setattr(upstox_client.requests, "get", lambda *a, **k: Response(error=requests.HTTPError("offline")))
     with pytest.raises(requests.HTTPError):
@@ -103,7 +111,7 @@ def test_incremental_update_and_provider_failure_tracking(seeded_db, monkeypatch
     with pytest.raises(RuntimeError):
         update_stock_history(seeded_db, "TCS", to_date=date(2025, 1, 5), initial_from=date(2025, 1, 1))
     failed = seeded_db.query(MarketDataUpdate).filter_by(stock_id=one.stock_id, status="failed").one()
-    assert failed.completed_at is not None and "offline" in failed.error_message
+    assert failed.completed_at is not None and "offline" not in failed.error_message
 
 
 def test_active_stock_batch_isolates_failure_and_reports_per_stock_data(seeded_db, monkeypatch):

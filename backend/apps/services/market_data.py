@@ -1,6 +1,7 @@
 """Validated Upstox market data fetching and transactional candle updates."""
 
 from datetime import date, datetime, timedelta
+import logging
 import numpy as np
 import pandas as pd
 from sqlalchemy import func, select
@@ -15,6 +16,8 @@ from ..models.market_data_update import MarketDataUpdate
 from ..models.model_registry import ModelRegistry
 from ..models.stock import Stock
 from .stock_registry import get_stock_by_symbol
+
+logger = logging.getLogger(__name__)
 
 
 class StockUnresolvedError(ValueError):
@@ -258,12 +261,13 @@ def update_stock_history(db: Session, symbol: str, *, to_date: date | None = Non
         db.refresh(attempt)
         return attempt
     except Exception as exc:
+        logger.error("Market data update failed for %s (%s)", stock.symbol, type(exc).__name__)
         db.rollback()
         attempt = db.get(MarketDataUpdate, attempt.id)
         attempt.status = "failed"
         attempt.records_received = received
         attempt.records_inserted = 0
-        attempt.error_message = str(exc)[:4000]
+        attempt.error_message = "Market data provider request failed; details are available in server diagnostics."
         attempt.completed_at = datetime.utcnow()
         db.commit()
         raise
@@ -323,12 +327,13 @@ def backfill_stock_history(db: Session, symbol: str, *, from_date: date = date(2
             db.refresh(attempt)
             attempts.append(attempt)
         except Exception as exc:
+            logger.error("Market data backfill failed for %s (%s)", stock.symbol, type(exc).__name__)
             db.rollback()
             attempt = db.get(MarketDataUpdate, attempt.id)
             attempt.status = "failed"
             attempt.records_received = received
             attempt.records_inserted = 0
-            attempt.error_message = str(exc)[:4000]
+            attempt.error_message = "Market data provider request failed; details are available in server diagnostics."
             attempt.completed_at = datetime.utcnow()
             db.commit()
             raise
@@ -347,7 +352,8 @@ def backfill_active_stocks(db: Session, *, from_date: date = date(2020, 1, 1),
                              "records_received": sum(item.records_received for item in attempts),
                              "records_inserted": sum(item.records_inserted for item in attempts)})
         except Exception as exc:
-            outcomes.append({"symbol": stock.symbol, "status": "failed", "error": str(exc)[:500]})
+            logger.error("Market data backfill failed for %s (%s)", stock.symbol, type(exc).__name__)
+            outcomes.append({"symbol": stock.symbol, "status": "failed", "error": "Market data update failed."})
     return outcomes
 
 
@@ -361,7 +367,8 @@ def update_active_stocks(db: Session, *, to_date: date | None = None,
                              "records_received": attempt.records_received,
                              "records_inserted": attempt.records_inserted})
         except Exception as exc:  # keep other stock updates independent
-            outcomes.append({"symbol": stock.symbol, "status": "failed", "error": str(exc)[:500]})
+            logger.error("Market data update failed for %s (%s)", stock.symbol, type(exc).__name__)
+            outcomes.append({"symbol": stock.symbol, "status": "failed", "error": "Market data update failed."})
     return outcomes
 
 

@@ -239,3 +239,14 @@ connections; Alembic continues to manage schema changes.
 with a sanitized dependency status if the database cannot be reached. Use the
 readiness route for deployment traffic checks and the health route for process
 liveness checks.
+
+Prediction generation uses `POST /api/v1/stocks/{symbol}/prediction`. Repeated
+POSTs for the same stock, as-of date, and model version return the same persisted
+history record ID; inference may be rerun, but the unique history key prevents
+duplicate forecasts. `GET` on that path only returns the latest saved history
+item (`404` when none exists) and never runs inference. The GET response now
+uses the prediction-history contract; callers that need a newly generated full
+forecast should use POST.
+
+Set `STOCKIQ_CORS_ORIGINS` to a comma-separated list of trusted frontend origins
+for deployment. The default permits only the two local Vite development origins.

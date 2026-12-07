@@ -1,7 +1,10 @@
 from datetime import date, datetime, timedelta, timezone
+import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from requests.exceptions import RequestException
+from requests.exceptions import Timeout as RequestTimeout
+from ml_engine.providers.upstox_client import UpstoxAuthenticationError, UpstoxRateLimitError
 from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
 
@@ -28,6 +31,17 @@ from ml_engine.prediction import predict_next_close
 
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
+
+
+def _raise_provider_error(exc: RequestException):
+    if isinstance(exc, RequestTimeout):
+        raise HTTPException(status_code=504, detail="Upstox history request timed out") from exc
+    if isinstance(exc, UpstoxRateLimitError):
+        raise HTTPException(status_code=503, detail="Upstox is temporarily rate limiting market data") from exc
+    if isinstance(exc, UpstoxAuthenticationError):
+        raise HTTPException(status_code=502, detail="Upstox authentication is unavailable") from exc
+    raise HTTPException(status_code=502, detail="Upstox history request failed") from exc
 
 
 def _unsupported_symbol(symbol):
@@ -88,7 +102,7 @@ def get_stock_history(
     except ValueError as exc:
         raise HTTPException(status_code=502, detail=f"Stock data unavailable: {exc}") from exc
     except RequestException as exc:
-        raise HTTPException(status_code=502, detail="Upstox history request failed") from exc
+        _raise_provider_error(exc)
 
     candles = [{"date": row.market_date, "open": float(row.open), "high": float(row.high),
                 "low": float(row.low), "close": float(row.close), "volume": int(row.volume)} for row in frame]
@@ -101,8 +115,24 @@ def get_stock_history(
     }
 
 
-@router.get("/stocks/{symbol}/prediction", response_model=PredictionResponse)
-def predict_stock_close(symbol: str, db: Session = Depends(get_db)):
+@router.get("/stocks/{symbol}/prediction", response_model=PredictionHistoryItem)
+def get_latest_stock_prediction(symbol: str, db: Session = Depends(get_db)):
+    """Return the latest persisted forecast without running inference."""
+    try:
+        stock = get_stock_by_symbol(db, symbol)
+    except KeyError:
+        _unsupported_symbol(symbol)
+    record = db.execute(select(PredictionHistory).where(
+        PredictionHistory.stock_id == stock.id,
+    ).order_by(desc(PredictionHistory.created_at)).limit(1)).scalar_one_or_none()
+    if record is None:
+        raise HTTPException(status_code=404, detail="No saved prediction is available for this stock")
+    return record
+
+
+@router.post("/stocks/{symbol}/prediction", response_model=PredictionResponse)
+def generate_stock_prediction(symbol: str, db: Session = Depends(get_db)):
+    """Generate and persist one forecast for the current stock/model/as-of date."""
     try:
         stock = get_stock_by_symbol(db, symbol)
     except KeyError:
@@ -143,10 +173,12 @@ def predict_stock_close(symbol: str, db: Session = Depends(get_db)):
             raise HTTPException(status_code=503, detail={
                 "code": "model_unavailable", "symbol": stock.symbol, "reason": exc.reason,
             }) from exc
-        raise HTTPException(status_code=502, detail=f"Prediction could not be generated: {exc}") from exc
+        logger.error("Prediction generation failed for %s (%s)", stock.symbol, type(exc).__name__)
+        raise HTTPException(status_code=502, detail="Prediction could not be generated") from exc
     except RequestException as exc:
-        raise HTTPException(status_code=502, detail="Upstox history request failed") from exc
+        _raise_provider_error(exc)
     except Exception as exc:
+        logger.error("Prediction generation or persistence failed for %s (%s)", stock.symbol, type(exc).__name__)
         db.rollback()
         raise HTTPException(status_code=500, detail="Prediction could not be saved or generated") from exc
 

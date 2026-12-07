@@ -6,6 +6,14 @@ from dotenv import load_dotenv
 from pathlib import Path
 from urllib.parse import quote
 
+
+class UpstoxRateLimitError(requests.RequestException):
+    """Upstox rejected a request because its rate limit was reached."""
+
+
+class UpstoxAuthenticationError(requests.RequestException):
+    """Upstox credentials were rejected; response details are intentionally hidden."""
+
 # Locate the backend .env file
 BASE_DIR = Path(__file__).resolve().parents[2]
 ENV_PATH = BASE_DIR / "backend" / ".env"
@@ -42,6 +50,11 @@ def fetch_historical_data(
         timeout=30
     )
 
+    status_code = getattr(response, "status_code", None)
+    if status_code == 429:
+        raise UpstoxRateLimitError("Upstox rate limit reached")
+    if status_code in (401, 403):
+        raise UpstoxAuthenticationError("Upstox authentication failed")
     response.raise_for_status()
 
     try:

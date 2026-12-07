@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import './AppIntegrated.css'
 import {
-  getHealth, getIndicators, getPrediction, getStockDataStatus, getStockHistory,
+  generatePrediction, getHealth, getIndicators, getStockDataStatus, getStockHistory,
   getStockInfo, getStockPerformance, getStockPredictionHistory, getStocks, searchStocks,
 } from './services/api.js'
 
@@ -232,7 +232,7 @@ function App() {
         capture(getStockPerformance(symbol, { signal: controller.signal })), capture(getStockPredictionHistory(symbol, { signal: controller.signal })),
       ])
       if (!mounted || controller.signal.aborted) return
-      const prediction = info.value?.prediction_available ? await capture(getPrediction(symbol, { signal: controller.signal })) : { unavailable: true }
+      const prediction = info.value?.prediction_available ? await capture(generatePrediction(symbol, { signal: controller.signal })) : { unavailable: true }
       if (!mounted || controller.signal.aborted) return
       if (info.error) setLoadError(info.error.message)
       setSnapshot((current) => ({ ...(current?.symbol === symbol ? current : { symbol }), info, status, performance, prediction, predictionHistory })); setLoading(false)

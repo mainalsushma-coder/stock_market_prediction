@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import './App.css'
-import { getHealth, getPrediction, getPredictionHistory, getStockHistory, getStockInfo, searchStocks } from './services/api.js'
+import { generatePrediction, getHealth, getPredictionHistory, getStockHistory, getStockInfo, searchStocks } from './services/api.js'
 
 const navigation = [
   { label: 'Overview', icon: '◉' },
@@ -186,7 +186,7 @@ function App() {
 
   useEffect(() => {
     let active = true
-    Promise.allSettled([getStockInfo(symbol), getStockHistory(symbol), getPrediction(symbol)])
+    Promise.allSettled([getStockInfo(symbol), getStockHistory(symbol), generatePrediction(symbol)])
       .then(async ([infoResult, historyResult, predictionResult]) => {
         if (!active) return
         if (infoResult.status === 'rejected') throw infoResult.reason

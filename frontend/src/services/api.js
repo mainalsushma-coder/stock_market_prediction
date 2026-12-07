@@ -18,12 +18,12 @@ function errorMessage(detail, status) {
   return `Request failed (${status})`
 }
 
-async function getJson(path, { signal } = {}) {
+async function requestJson(path, { signal, method = 'GET' } = {}) {
   let response
   try {
     const timeoutSignal = AbortSignal.timeout(API_TIMEOUT_MS)
     const requestSignal = signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal
-    response = await fetch(`${API_BASE_URL}${path}`, { signal: requestSignal, headers: { Accept: 'application/json' } })
+    response = await fetch(`${API_BASE_URL}${path}`, { method, signal: requestSignal, headers: { Accept: 'application/json' } })
   } catch (error) {
     if (error.name === 'AbortError') throw error
     if (error.name === 'TimeoutError') throw new ApiError('StockIQ API request timed out. Please retry.')
@@ -51,6 +51,7 @@ function queryString(values) {
   return result ? `?${result}` : ''
 }
 
+const getJson = (path, options) => requestJson(path, options)
 const stockPath = (symbol) => `/api/v1/stocks/${encodeURIComponent(symbol)}`
 
 export const getHealth = ({ signal } = {}) => getJson('/api/v1/health', { signal })
@@ -61,7 +62,8 @@ export const getStockInfo = (symbol, { signal } = {}) => getJson(stockPath(symbo
 export const getStockHistory = (symbol, { fromDate, toDate, signal } = {}) =>
   getJson(`${stockPath(symbol)}/history${queryString({ from_date: fromDate, to_date: toDate })}`, { signal })
 export const getStockDataStatus = (symbol, { signal } = {}) => getJson(`${stockPath(symbol)}/data-status`, { signal })
-export const getPrediction = (symbol, { signal } = {}) => getJson(`${stockPath(symbol)}/prediction`, { signal })
+export const getStoredPrediction = (symbol, { signal } = {}) => getJson(`${stockPath(symbol)}/prediction`, { signal })
+export const generatePrediction = (symbol, { signal } = {}) => requestJson(`${stockPath(symbol)}/prediction`, { method: 'POST', signal })
 export const getIndicators = (symbol, { fromDate, toDate, signal } = {}) =>
   getJson(`${stockPath(symbol)}/indicators${queryString({ from_date: fromDate, to_date: toDate })}`, { signal })
 export const getStockPerformance = (symbol, { modelVersion, signal } = {}) =>

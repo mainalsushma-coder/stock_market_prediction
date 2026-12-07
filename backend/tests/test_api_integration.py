@@ -86,9 +86,12 @@ def test_history_indicators_empty_optional_fields_and_input_errors(api_client):
 
 def test_model_unavailable_and_prediction_history_query_validation(api_client):
     client, _ = api_client
-    prediction = client.get("/api/v1/stocks/TCS/prediction")
+    prediction = client.post("/api/v1/stocks/TCS/prediction")
     assert prediction.status_code == 503
     assert prediction.json()["detail"]["code"] == "model_unavailable"
+    retrieved = client.get("/api/v1/stocks/TCS/prediction")
+    assert retrieved.status_code == 404
+    assert client.get("/api/v1/predictions/history").json() == []
     assert client.get("/api/v1/predictions/history?limit=0").status_code == 422
 
 

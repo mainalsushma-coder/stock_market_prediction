@@ -94,6 +94,16 @@ test('API request timeout is presented as an explicit retryable failure', async 
   await expect(page.getByRole('alert').first()).toContainText('StockIQ API request timed out', { timeout: 20_000 })
 })
 
+test('forecast generation uses POST while prediction retrieval remains a safe GET contract', async ({ page }) => {
+  const predictionMethods = []
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname.endsWith('/api/v1/stocks/RELIANCE/prediction')) predictionMethods.push(request.method())
+  })
+  await openApp(page)
+  await expect.poll(() => predictionMethods).toContain('POST')
+  expect(predictionMethods).not.toContain('GET')
+})
+
 for (const viewport of [{ name: 'desktop', width: 1440, height: 900 }, { name: 'tablet', width: 768, height: 1024 }, { name: 'mobile', width: 390, height: 844 }]) {
   test(`responsive layout ${viewport.name} ${viewport.width}x${viewport.height}`, async ({ page }) => {
     await page.setViewportSize({ width: viewport.width, height: viewport.height })

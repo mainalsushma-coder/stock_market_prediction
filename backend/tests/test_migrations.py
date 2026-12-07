@@ -15,6 +15,16 @@ def _upgrade(db_path, revision="head"):
     command.upgrade(config, revision)
 
 
+def test_alembic_uses_configured_database_url(tmp_path, monkeypatch):
+    path = tmp_path / "configured.db"
+    monkeypatch.setenv("STOCKIQ_DATABASE_URL", "sqlite:///" + path.as_posix())
+    config = Config(str(BACKEND / "alembic.ini"))
+    config.set_main_option("script_location", str(BACKEND / "alembic"))
+    command.upgrade(config, "head")
+    with sqlite3.connect(path) as conn:
+        assert conn.execute("select version_num from alembic_version").fetchone()[0] == "0004_prediction_intelligence"
+
+
 def test_fresh_database_migrations_seed_all_stocks(tmp_path):
     path = tmp_path / "fresh.db"
     _upgrade(path)

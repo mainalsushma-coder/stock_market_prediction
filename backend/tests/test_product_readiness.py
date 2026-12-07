@@ -4,7 +4,7 @@ import pytest
 from fastapi import HTTPException
 
 from apps.api.v1.endpoints.stocks import (
-    get_stock_data_status, get_stock_information, list_stocks, predict_stock_close,
+    generate_stock_prediction, get_stock_data_status, get_stock_information, list_stocks,
     search_stock_symbols,
 )
 from apps.models.market_candle import MarketCandle
@@ -139,7 +139,7 @@ def test_prediction_rejected_model_is_not_available_or_fallback(seeded_db, monke
     seeded_db.add(registry_row(stock, version="rejected-v", status="rejected", active=False))
     seeded_db.commit()
     with pytest.raises(HTTPException) as exc:
-        predict_stock_close("TCS", seeded_db)
+        generate_stock_prediction("TCS", seeded_db)
     assert exc.value.status_code == 503
     assert exc.value.detail["code"] == "model_unavailable"
 
