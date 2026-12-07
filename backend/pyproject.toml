@@ -20,3 +20,8 @@ dependencies = [
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 addopts = "-ra"
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.0",
+]

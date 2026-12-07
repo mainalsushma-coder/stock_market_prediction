@@ -1,4 +1,5 @@
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
+const API_TIMEOUT_MS = 15_000
 
 export class ApiError extends Error {
   constructor(message, { status = 0, detail = null } = {}) {
@@ -20,12 +21,21 @@ function errorMessage(detail, status) {
 async function getJson(path, { signal } = {}) {
   let response
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, { signal, headers: { Accept: 'application/json' } })
+    const timeoutSignal = AbortSignal.timeout(API_TIMEOUT_MS)
+    const requestSignal = signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal
+    response = await fetch(`${API_BASE_URL}${path}`, { signal: requestSignal, headers: { Accept: 'application/json' } })
   } catch (error) {
     if (error.name === 'AbortError') throw error
+    if (error.name === 'TimeoutError') throw new ApiError('StockIQ API request timed out. Please retry.')
     throw new ApiError('StockIQ API could not be reached. Check the backend connection.')
   }
-  const payload = await response.json().catch(() => null)
+  let payload
+  try {
+    payload = await response.json()
+  } catch {
+    if (response.ok) throw new ApiError('StockIQ API returned an unreadable response.')
+    payload = null
+  }
   if (!response.ok) {
     throw new ApiError(errorMessage(payload?.detail, response.status), { status: response.status, detail: payload?.detail })
   }

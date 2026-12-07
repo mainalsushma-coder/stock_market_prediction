@@ -1,4 +1,5 @@
 from logging.config import fileConfig
+import os
 
 from alembic import context
 from sqlalchemy import engine_from_config, pool
@@ -7,6 +8,11 @@ from apps.db.base import Base
 from apps import models  # noqa: F401 - register all ORM tables
 
 config = context.config
+database_url = os.getenv("STOCKIQ_DATABASE_URL")
+if database_url:
+    # ConfigParser treats percent signs as interpolation markers; SQLAlchemy
+    # URLs may legitimately contain encoded credentials.
+    config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
 if config.config_file_name:
     fileConfig(config.config_file_name)
 target_metadata = Base.metadata

@@ -215,3 +215,27 @@ principal. When auth is added, derive the owner scope server-side from the
 verified subject (or store its stable subject ID); never accept `owner_key` as a
 client-selected account identifier. Migrate existing single-user entries only
 after defining an explicit ownership mapping.
+
+## Reliability and architecture hardening (Milestone 8)
+
+The runtime database URL is configurable through `STOCKIQ_DATABASE_URL`. When
+unset, the API uses `backend/stockiq.db` as before. Alembic reads the same
+variable, so startup and migrations can target the same configured database.
+For example, set the variable in PowerShell before both commands:
+
+```powershell
+$env:STOCKIQ_DATABASE_URL = 'sqlite:///D:/data/stockiq.db'
+uv run alembic upgrade head
+..\.venv\Scripts\python.exe -m uvicorn backend.main:app
+```
+
+SQLite connections enable foreign-key enforcement and use a 30-second lock
+wait, reducing silent orphan rows and transient `database is locked` failures
+under concurrent API and ingestion work. The setting applies to application
+connections; Alembic continues to manage schema changes.
+
+`GET /api/v1/health` is a liveness check and does not query dependencies.
+`GET /api/v1/ready` performs a lightweight database query and returns `503`
+with a sanitized dependency status if the database cannot be reached. Use the
+readiness route for deployment traffic checks and the health route for process
+liveness checks.
